@@ -1,0 +1,788 @@
+{
+ "format": "hitw_policy_schema",
+ "version": 1,
+ "task": "Instinct-Parkour-Target-Amp-G1-v0",
+ "checkpoint_sha256": "e91f408e0b0c3f7775a799b0f2b4ef86f1eee47a7826cba927d68cc968ca4b42",
+ "iteration": 30000,
+ "obs_format": {
+  "policy": {
+   "base_ang_vel": [
+    24
+   ],
+   "projected_gravity": [
+    24
+   ],
+   "velocity_commands": [
+    24
+   ],
+   "joint_pos": [
+    232
+   ],
+   "joint_vel": [
+    232
+   ],
+   "actions": [
+    232
+   ],
+   "depth_image": [
+    8,
+    18,
+    32
+   ]
+  },
+  "critic": {
+   "base_lin_vel": [
+    24
+   ],
+   "base_ang_vel": [
+    24
+   ],
+   "projected_gravity": [
+    24
+   ],
+   "velocity_commands": [
+    24
+   ],
+   "joint_pos": [
+    232
+   ],
+   "joint_vel": [
+    232
+   ],
+   "actions": [
+    232
+   ],
+   "depth_image": [
+    8,
+    18,
+    32
+   ]
+  },
+  "amp_policy": {
+   "projected_gravity": [
+    30
+   ],
+   "joint_pos_rel": [
+    290
+   ],
+   "joint_vel": [
+    290
+   ],
+   "base_lin_vel": [
+    30
+   ],
+   "base_ang_vel": [
+    30
+   ]
+  },
+  "amp_reference": {
+   "projected_gravity": [
+    30
+   ],
+   "joint_pos_rel": [
+    290
+   ],
+   "joint_vel": [
+    290
+   ],
+   "base_lin_vel": [
+    30
+   ],
+   "base_ang_vel": [
+    30
+   ]
+  }
+ },
+ "policy_obs_dim": 5376,
+ "num_actions": 29,
+ "policy_terms": {
+  "base_ang_vel": {
+   "func": "isaaclab.envs.mdp.observations:base_ang_vel",
+   "scale": 0.25,
+   "history_length": 8,
+   "noise_train_only": {
+    "func": "isaaclab.utils.noise.noise_model:uniform_noise",
+    "operation": "add",
+    "n_min": -0.2,
+    "n_max": 0.2
+   },
+   "clip": null,
+   "params": {}
+  },
+  "projected_gravity": {
+   "func": "isaaclab.envs.mdp.observations:projected_gravity",
+   "scale": null,
+   "history_length": 8,
+   "noise_train_only": {
+    "func": "isaaclab.utils.noise.noise_model:uniform_noise",
+    "operation": "add",
+    "n_min": -0.05,
+    "n_max": 0.05
+   },
+   "clip": null,
+   "params": {}
+  },
+  "velocity_commands": {
+   "func": "isaaclab.envs.mdp.observations:generated_commands",
+   "scale": null,
+   "history_length": 8,
+   "noise_train_only": null,
+   "clip": null,
+   "params": {
+    "command_name": "base_velocity"
+   }
+  },
+  "joint_pos": {
+   "func": "isaaclab.envs.mdp.observations:joint_pos_rel",
+   "scale": null,
+   "history_length": 8,
+   "noise_train_only": {
+    "func": "isaaclab.utils.noise.noise_model:uniform_noise",
+    "operation": "add",
+    "n_min": -0.01,
+    "n_max": 0.01
+   },
+   "clip": null,
+   "params": {}
+  },
+  "joint_vel": {
+   "func": "isaaclab.envs.mdp.observations:joint_vel_rel",
+   "scale": 0.05000000074505806,
+   "history_length": 8,
+   "noise_train_only": {
+    "func": "isaaclab.utils.noise.noise_model:uniform_noise",
+    "operation": "add",
+    "n_min": -0.5,
+    "n_max": 0.5
+   },
+   "clip": null,
+   "params": {}
+  },
+  "actions": {
+   "func": "isaaclab.envs.mdp.observations:last_action",
+   "scale": null,
+   "history_length": 8,
+   "noise_train_only": null,
+   "clip": null,
+   "params": {}
+  },
+  "depth_image": {
+   "func": "instinctlab.envs.mdp.observations.exteroception:delayed_visualizable_image",
+   "scale": null,
+   "history_length": 0,
+   "noise_train_only": null,
+   "clip": null,
+   "params": {
+    "data_type": "distance_to_image_plane_noised_history",
+    "sensor_cfg": {
+     "name": "camera",
+     "joint_names": null,
+     "joint_ids": "slice(None, None, None)",
+     "fixed_tendon_names": null,
+     "fixed_tendon_ids": "slice(None, None, None)",
+     "body_names": null,
+     "body_ids": "slice(None, None, None)",
+     "object_collection_names": null,
+     "object_collection_ids": "slice(None, None, None)",
+     "preserve_order": false
+    },
+    "history_skip_frames": 5,
+    "num_output_frames": 8,
+    "delayed_frame_ranges": [
+     0,
+     1
+    ],
+    "debug_vis": false
+   }
+  }
+ },
+ "sensors": {
+  "camera": {
+   "class_type": "NoisyMultiMeshRayCasterCamera",
+   "cfg": {
+    "class_type": "instinctlab.sensors.noisy_camera.noisy_multi_mesh_ray_caster_camera:NoisyMultiMeshRayCasterCamera",
+    "cloning_contexts": [],
+    "prim_path": "/World/envs/env_[^/]+/Robot/Geometry/torso_link",
+    "update_period": 0.02,
+    "debug_vis": false,
+    "spawn": {
+     "func": "isaaclab.sim.spawners.sensors.sensors:spawn_sensor_frame",
+     "visible": true,
+     "semantic_tags": null,
+     "copy_from_source": true,
+     "spawn_path": "/World/envs/env_0/Robot/Geometry/torso_link"
+    },
+    "mesh_prim_paths": [
+     "/World/ground"
+    ],
+    "offset": {
+     "pos": [
+      0.0487988662332928,
+      0.01,
+      0.4378029937970051
+     ],
+     "rot": [
+      0.004363309284746571,
+      0.4067366430758002,
+      0.0,
+      0.9135367613482678
+     ],
+     "convention": "world"
+    },
+    "ray_alignment": "yaw",
+    "pattern_cfg": {
+     "func": "isaaclab.sensors.ray_caster.patterns.patterns:pinhole_camera_pattern",
+     "focal_length": 1.0,
+     "horizontal_aperture": 1.9829684971963653,
+     "vertical_aperture": 1.1152440419261633,
+     "horizontal_aperture_offset": 0.0,
+     "vertical_aperture_offset": 0.0,
+     "width": 64,
+     "height": 36
+    },
+    "max_distance": 1000000.0,
+    "global_world_only": false,
+    "drift_range": [
+     0.0,
+     0.0
+    ],
+    "ray_cast_drift_range": {
+     "x": [
+      0.0,
+      0.0
+     ],
+     "y": [
+      0.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      0.0
+     ]
+    },
+    "visualizer_cfg": {
+     "prim_path": "/Visuals/RayCaster",
+     "markers": {
+      "hit": {
+       "func": "isaaclab.sim.spawners.shapes.shapes:spawn_sphere",
+       "visible": true,
+       "semantic_tags": null,
+       "copy_from_source": true,
+       "spawn_path": null,
+       "mass_props": null,
+       "mass_props_create_if_missing": false,
+       "rigid_props": null,
+       "collision_props": null,
+       "activate_contact_sensors": false,
+       "visual_material_path": "material",
+       "visual_material": {
+        "func": "isaaclab.sim.spawners.materials.visual_materials:spawn_preview_surface",
+        "visible": true,
+        "semantic_tags": null,
+        "copy_from_source": true,
+        "spawn_path": null,
+        "diffuse_color": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "emissive_color": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "opacity": 1.0
+       },
+       "physics_material_path": "material",
+       "physics_material": null,
+       "radius": 0.02
+      }
+     },
+     "class_type": "isaaclab.markers.visualization_markers:VisualizationMarkers"
+    },
+    "update_mesh_ids": false,
+    "reference_meshes": true,
+    "data_types": [
+     "distance_to_image_plane"
+    ],
+    "depth_clipping_behavior": "max",
+    "noise_pipeline": {
+     "crop_and_resize": {
+      "func": "instinctlab.utils.noise.noise_model:crop_and_resize",
+      "operation": "add",
+      "device": "cuda:0",
+      "crop_region": [
+       18,
+       0,
+       16,
+       16
+      ],
+      "resize_shape": null
+     },
+     "gaussian_blur": {
+      "func": "instinctlab.utils.noise.noise_model:gaussian_blur_noise",
+      "operation": "add",
+      "device": "cuda:0",
+      "kernel_size": 3,
+      "sigma": 1
+     },
+     "depth_normalization": {
+      "func": "instinctlab.utils.noise.noise_model:depth_normalization",
+      "operation": "add",
+      "device": "cuda:0",
+      "depth_range": [
+       0.0,
+       2.5
+      ],
+      "normalize": true,
+      "output_range": [
+       0.0,
+       1.0
+      ]
+     }
+    },
+    "data_histories": {
+     "distance_to_image_plane_noised": 37
+    }
+   }
+  }
+ },
+ "image_streams": {},
+ "action": {
+  "joint_names": [
+   "waist_pitch_joint",
+   "left_shoulder_pitch_joint",
+   "right_shoulder_pitch_joint",
+   "waist_roll_joint",
+   "left_shoulder_roll_joint",
+   "right_shoulder_roll_joint",
+   "waist_yaw_joint",
+   "left_shoulder_yaw_joint",
+   "right_shoulder_yaw_joint",
+   "left_hip_pitch_joint",
+   "right_hip_pitch_joint",
+   "left_elbow_joint",
+   "right_elbow_joint",
+   "left_hip_roll_joint",
+   "right_hip_roll_joint",
+   "left_wrist_roll_joint",
+   "right_wrist_roll_joint",
+   "left_hip_yaw_joint",
+   "right_hip_yaw_joint",
+   "left_wrist_pitch_joint",
+   "right_wrist_pitch_joint",
+   "left_knee_joint",
+   "right_knee_joint",
+   "left_wrist_yaw_joint",
+   "right_wrist_yaw_joint",
+   "left_ankle_pitch_joint",
+   "right_ankle_pitch_joint",
+   "left_ankle_roll_joint",
+   "right_ankle_roll_joint"
+  ],
+  "scale": [
+   [
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.5475464463233948,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.3506614565849304,
+    0.3506614565849304,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.5475464463233948,
+    0.07450087368488312,
+    0.07450087368488312,
+    0.3506614565849304,
+    0.3506614565849304,
+    0.07450087368488312,
+    0.07450087368488312,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928
+   ],
+   [
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.5475464463233948,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.3506614565849304,
+    0.3506614565849304,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.5475464463233948,
+    0.07450087368488312,
+    0.07450087368488312,
+    0.3506614565849304,
+    0.3506614565849304,
+    0.07450087368488312,
+    0.07450087368488312,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928
+   ],
+   [
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.5475464463233948,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.3506614565849304,
+    0.3506614565849304,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.5475464463233948,
+    0.07450087368488312,
+    0.07450087368488312,
+    0.3506614565849304,
+    0.3506614565849304,
+    0.07450087368488312,
+    0.07450087368488312,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928
+   ],
+   [
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.5475464463233948,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.3506614565849304,
+    0.3506614565849304,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.5475464463233948,
+    0.5475464463233948,
+    0.07450087368488312,
+    0.07450087368488312,
+    0.3506614565849304,
+    0.3506614565849304,
+    0.07450087368488312,
+    0.07450087368488312,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928,
+    0.4385773241519928
+   ]
+  ],
+  "offset": [
+   [
+    0.0,
+    0.20000000298023224,
+    0.20000000298023224,
+    0.0,
+    0.20000000298023224,
+    -0.20000000298023224,
+    0.0,
+    0.0,
+    0.0,
+    -0.31200000643730164,
+    -0.31200000643730164,
+    0.6000000238418579,
+    0.6000000238418579,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6690000295639038,
+    0.6690000295639038,
+    0.0,
+    0.0,
+    -0.3630000054836273,
+    -0.3630000054836273,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.20000000298023224,
+    0.20000000298023224,
+    0.0,
+    0.20000000298023224,
+    -0.20000000298023224,
+    0.0,
+    0.0,
+    0.0,
+    -0.31200000643730164,
+    -0.31200000643730164,
+    0.6000000238418579,
+    0.6000000238418579,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6690000295639038,
+    0.6690000295639038,
+    0.0,
+    0.0,
+    -0.3630000054836273,
+    -0.3630000054836273,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.20000000298023224,
+    0.20000000298023224,
+    0.0,
+    0.20000000298023224,
+    -0.20000000298023224,
+    0.0,
+    0.0,
+    0.0,
+    -0.31200000643730164,
+    -0.31200000643730164,
+    0.6000000238418579,
+    0.6000000238418579,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6690000295639038,
+    0.6690000295639038,
+    0.0,
+    0.0,
+    -0.3630000054836273,
+    -0.3630000054836273,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.20000000298023224,
+    0.20000000298023224,
+    0.0,
+    0.20000000298023224,
+    -0.20000000298023224,
+    0.0,
+    0.0,
+    0.0,
+    -0.31200000643730164,
+    -0.31200000643730164,
+    0.6000000238418579,
+    0.6000000238418579,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6690000295639038,
+    0.6690000295639038,
+    0.0,
+    0.0,
+    -0.3630000054836273,
+    -0.3630000054836273,
+    0.0,
+    0.0
+   ]
+  ],
+  "cfg": {
+   "class_type": "isaaclab.envs.mdp.actions.joint_actions:JointPositionAction",
+   "asset_name": "robot",
+   "debug_vis": false,
+   "clip": null,
+   "joint_names": [
+    ".*"
+   ],
+   "scale": {
+    ".*_hip_yaw_joint": 0.5475464652142303,
+    ".*_hip_roll_joint": 0.3506614663788243,
+    ".*_hip_pitch_joint": 0.5475464652142303,
+    ".*_knee_joint": 0.3506614663788243,
+    ".*_ankle_pitch_joint": 0.43857731392336724,
+    ".*_ankle_roll_joint": 0.43857731392336724,
+    "waist_roll_joint": 0.43857731392336724,
+    "waist_pitch_joint": 0.43857731392336724,
+    "waist_yaw_joint": 0.5475464652142303,
+    ".*_shoulder_pitch_joint": 0.43857731392336724,
+    ".*_shoulder_roll_joint": 0.43857731392336724,
+    ".*_shoulder_yaw_joint": 0.43857731392336724,
+    ".*_elbow_joint": 0.43857731392336724,
+    ".*_wrist_roll_joint": 0.43857731392336724,
+    ".*_wrist_pitch_joint": 0.07450087032950714,
+    ".*_wrist_yaw_joint": 0.07450087032950714
+   },
+   "offset": 0.0,
+   "preserve_order": false,
+   "use_default_offset": true
+  }
+ },
+ "articulation_joint_names": [
+  "waist_pitch_joint",
+  "left_shoulder_pitch_joint",
+  "right_shoulder_pitch_joint",
+  "waist_roll_joint",
+  "left_shoulder_roll_joint",
+  "right_shoulder_roll_joint",
+  "waist_yaw_joint",
+  "left_shoulder_yaw_joint",
+  "right_shoulder_yaw_joint",
+  "left_hip_pitch_joint",
+  "right_hip_pitch_joint",
+  "left_elbow_joint",
+  "right_elbow_joint",
+  "left_hip_roll_joint",
+  "right_hip_roll_joint",
+  "left_wrist_roll_joint",
+  "right_wrist_roll_joint",
+  "left_hip_yaw_joint",
+  "right_hip_yaw_joint",
+  "left_wrist_pitch_joint",
+  "right_wrist_pitch_joint",
+  "left_knee_joint",
+  "right_knee_joint",
+  "left_wrist_yaw_joint",
+  "right_wrist_yaw_joint",
+  "left_ankle_pitch_joint",
+  "right_ankle_pitch_joint",
+  "left_ankle_roll_joint",
+  "right_ankle_roll_joint"
+ ],
+ "physics_dt": 0.005,
+ "step_dt": 0.02,
+ "agent_policy": {
+  "init_noise_std": 1.0,
+  "actor_hidden_dims": [
+   256,
+   128,
+   64
+  ],
+  "critic_hidden_dims": [
+   256,
+   128,
+   64
+  ],
+  "activation": "elu",
+  "num_moe_experts": 4,
+  "moe_gate_hidden_dims": [],
+  "encoder_configs": {
+   "depth_encoder": {
+    "class_name": "Conv2dHeadModel",
+    "component_names": [
+     "depth_image"
+    ],
+    "output_size": 128,
+    "takeout_input_components": true,
+    "channels": [
+     4
+    ],
+    "kernel_sizes": [
+     3
+    ],
+    "strides": [
+     1
+    ],
+    "hidden_sizes": [
+     256,
+     256
+    ],
+    "paddings": [
+     1
+    ],
+    "nonlinearity": "ReLU",
+    "use_maxpool": true
+   }
+  },
+  "critic_encoder_configs": {
+   "depth_encoder": {
+    "class_name": "Conv2dHeadModel",
+    "component_names": [
+     "depth_image"
+    ],
+    "output_size": 128,
+    "takeout_input_components": true,
+    "channels": [
+     4
+    ],
+    "kernel_sizes": [
+     3
+    ],
+    "strides": [
+     1
+    ],
+    "hidden_sizes": [
+     256,
+     256
+    ],
+    "paddings": [
+     1
+    ],
+    "nonlinearity": "ReLU",
+    "use_maxpool": true
+   }
+  }
+ },
+ "code": {
+  "instinctlab": {
+   "commit": "7149dad489e778f17c5c8a4a5496c3611b715e09",
+   "dirty": true
+  },
+  "instinct_rl": {
+   "commit": "574c8d50cdd16618cf8f4e0df553f84759c1d837",
+   "dirty": true
+  },
+  "rt_vision": {
+   "commit": "b459b0c8e9991ecad2e060d0bbc4fe35a7fe71b2",
+   "dirty": true
+  }
+ },
+ "torch": "2.11.0+cu128"
+}

@@ -2,13 +2,388 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="description" content="SplatSlopes builds photorealistic, terrain-aware Gaussian-splat digital twins of outdoor scenes from a smartphone video and uses them for test-time fine-tuning of humanoid locomotion policies.">
+  <meta name="keywords" content="SplatSlopes, humanoid locomotion, Gaussian splatting, real2sim2real, test-time training">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SplatSlopes</title>
+  <title>SplatSlopes: A Real2Sim2Real RGB-D Test-Time Training Framework for Humanoid Locomotion on Challenging Terrain</title>
+  <!-- tab icon: the national park emoji (U+1F3DE U+FE0F), percent-encoded so this file stays ASCII -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%9E%EF%B8%8F%3C/text%3E%3C/svg%3E">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/css/splatslopes.css">
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+      "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.1/build/index.module.js",
+      "@sparkjsdev/spark": "https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.js"
+  } }
+  </script>
 </head>
-<body style="font-family: sans-serif; max-width: 720px; margin: 4rem auto; padding: 0 1rem;">
-  <h1>SplatSlopes</h1>
-  <p>A Real2Sim2Real RGB-D Test-Time Training Framework for Humanoid Locomotion on Challenging Terrain</p>
-  <p>Aneesh Chavan, Claudia Castagna, Rohan Chandra - University of Virginia</p>
-  <p>Project page coming soon.</p>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title"><span class="ss-name">SplatSlopes</span>: A Real2Sim2Real RGB-D Test-Time Training Framework for Humanoid Locomotion on Challenging Terrain</h1>
+          <div class="publication-authors ss-authors">
+            <span class="author-block"><a href="https://aneeshc12.github.io/">Aneesh Chavan</a></span>
+            <span class="author-block">Claudia Castagna</span>
+            <span class="author-block"><a href="https://cral-uva.github.io/people/rohan_chandra/index.html">Rohan Chandra</a></span>
+          </div>
+          <div class="ss-affil">
+            <a href="https://cral-uva.github.io/" title="CRAL"><img src="./static/images/logo_cral.png" alt="CRAL" height="64"></a>
+            <a href="https://engineering.virginia.edu/department/computer-science" title="University of Virginia, Department of Computer Science"><img src="./static/images/logo_uva.png" alt="University of Virginia" height="64"></a>
+          </div>
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="./static/paper/SplatSlopes.pdf" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark" title="Paper (3.8 MB)">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper <span class="ss-size">(3.8 MB)</span></span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2612.03074" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#video" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-video"></i></span><span>Video</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark" disabled title="Coming soon">
+                  <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/aneeshc12/splatlab" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span><span>Environment generation</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark" disabled title="Coming soon">
+                  <span class="icon"><i class="fas fa-download"></i></span><span>Checkpoints</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <video id="teaser" class="lazy" muted loop playsinline preload="none" poster="./static/clips/overview.jpg"
+        data-src="./static/clips/overview.mp4"></video>
+      <h2 class="subtitle has-text-centered">
+        <span class="ss-name">SplatSlopes</span> turns a smartphone video of an outdoor scene into a photorealistic,
+        terrain-aware simulator. Humanoid policies fine-tuned in these digital twins walk more reliably on challenging
+        terrain, in simulation and on a real Unitree G1.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<!-- Abstract hidden for now (text unchanged; remove this comment wrapper to restore)
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>We aim to enable humanoid robot locomotion policies trained in simulation to generalize to unseen, real-world environments by overcoming domain shift, also known as closing the sim2real gap. A growing area of research focuses on doing so through test-time training via Real2Sim2Real environment generation. This paradigm is relatively unexplored for photorealistic RGB-based test-time training of RL locomotion policies. Most state-of-the-art Real2Sim2Real frameworks for humanoid locomotion are either limited to depth and proprioception or do not use RGB information to its full potential. In this paper, we demonstrate that 3D Gaussian Splatting can be utilized effectively to generate novel views for RGB-based test-time training and can inform terrain properties. To test the limits of our framework, we finetune and evaluate state-of-the-art humanoid locomotion policies in challenging outdoor terrain with varying geometry and terrain type. Finetuning in our environments leads to more robust locomotion, adaptation to specific scenes without catastrophic forgetting, higher generalization to out of distribution velocities up to 2.0&nbsp;m/s and a 23 percentage point increase in success rate on average across a variety of policies, embodiments and environments. Finetuned policies are validated and deployed on a humanoid platform.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+-->
+
+<section class="section ss-alt" id="demo">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Interactive demo</h2>
+    <div class="ss-controls ss-tele-controls">
+      <div class="ss-pills" id="tele-env"><span class="ss-label">Environment</span></div>
+      <div class="ss-pills" id="tele-policy"><span class="ss-label">Policy</span></div>
+    </div>
+    <div class="ss-controls ss-tele-controls">
+      <div class="ss-pills"><span class="ss-label">View</span>
+        <button type="button" class="ss-pill" id="tele-view-splat">Splat</button>
+        <button type="button" class="ss-pill" id="tele-view-mesh">Tagged mesh</button>
+      </div>
+      <div class="ss-pills"><span class="ss-label">Show</span>
+        <button type="button" class="ss-pill on" id="tele-rgb">RGB input</button>
+        <button type="button" class="ss-pill on" id="tele-depth">Depth input</button>
+      </div>
+    </div>
+    <div class="ss-legend" id="tele-legend" style="display:none"></div>
+    <div class="ss-viewer ss-teleop" id="teleop" tabindex="0">
+      <canvas class="ss-tele-rgb" title="RGB input of our RGB-D policy (cropped 18 x 32), rendered from the splat"></canvas>
+      <canvas class="ss-tele-depth" title="Policy depth input (lighter is closer)"></canvas>
+      <div class="tag cmd"></div><div class="tag vel"></div>
+      <div class="ss-tele-fall"><span>The robot fell. Press <b>Space</b> to reset or <b>R</b> for a random start.</span></div>
+      <div class="ss-tele-focus"><span>Click here to drive</span></div>
+      <div class="ss-tele-load"><span>Loading terrain...</span></div>
+      <div class="poster">
+        <button class="ss-load"><i class="fas fa-gamepad"></i>&nbsp; Start live demo <span>(about 60 MB)</span></button>
+        <div class="ss-tele-msg"></div>
+      </div>
+      <div class="hud">drag to orbit, scroll to zoom</div>
+      <button type="button" class="ss-unload" id="tele-unload">Unload simulator</button>
+    </div>
+    <div class="ss-keys">
+      <span><kbd>W</kbd> walk forward</span>
+      <span><kbd>S</kbd> stop</span>
+      <span><kbd>A</kbd><kbd>D</kbd> turn</span>
+      <span><kbd>1</kbd>-<kbd>5</kbd> speed (0.5-2.0 m/s)</span>
+      <span><kbd>[</kbd><kbd>]</kbd> turn rate</span>
+      <span><kbd>Space</kbd> reset</span>
+      <span><kbd>R</kbd> random start</span>
+    </div>
+    <p class="ss-caption">Hold WASD to teleoperate the humanoid. You can toggle between policies, views and displayed sensor
+      inputs above. Keys 1 through 5 select command velocity while '[' and ']' selects command yaw rate.</p>
+  </div>
+</section>
+
+<section class="section" id="motivation">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Motivation</h2>
+    <div class="content has-text-justified">
+      <p>Humanoids have fewer feet than quadrupeds, more joints to coordinate, and must constantly keep their balance. Outdoors,
+        terrain has irregular geometry and properties such as friction that vary across the scene. Policies are trained in
+        simulation with RL, but policies that work well in simulation tend to fail in real life: the <b>sim2real gap</b>.</p>
+    </div>
+    <h3 class="title is-4" style="margin-top:1.5rem">Closing the gap with digital twins</h3>
+    <div class="content has-text-justified">
+      <p>One way to close the gap is to train more robust policies; another is to make the simulation itself more realistic.
+        <b>Real2Sim2Real</b> methods do the latter: simulation environments are captured from real data, robots are trained in
+        them, and the policies are deployed back into the real world. Prior work in this direction leaves important gaps:</p>
+    </div>
+    <div class="table-container">
+      <table class="table is-fullwidth ss-prior">
+        <thead><tr><th>Prior work</th><th>Limitation</th></tr></thead>
+        <tbody>
+          <tr><td>Blind or height-map-based locomotion</td><td>Policies rely on proprioception or geometric input only</td></tr>
+          <tr><td>Terrain-property estimation, traversability-aware navigation</td><td>Not designed for bipedal locomotion</td></tr>
+          <tr><td>Real2Sim2Real frameworks for humanoids</td><td>Mostly depth and proprioception: necessary, but not sufficient</td></tr>
+          <tr><td>Splat-based training environments (e.g. LEGS, VLK, GaussGym)</td><td>Flat floors, or uniform friction</td></tr>
+          <tr><td>Test-time training for locomotion (TTT-Parkour)</td><td>Mesh-only, single-route environments that render only depth</td></tr>
+          <tr class="ours"><td>SplatSlopes (ours)</td><td>RGB-D digital twins of large outdoor scenes, per-material friction, agnostic to policy and embodiment</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ss-pills ss-row" id="gap-tabs" style="margin-top:1.5rem"><span class="ss-label">Policy</span></div>
+    <div class="columns ss-gap">
+      <div class="column">
+        <video id="gap-slip" class="ss-video" muted loop playsinline preload="none"></video>
+        <p class="ss-caption">Simulation, <i>physics</i>: crossing low-friction mulch.</p>
+      </div>
+      <div class="column">
+        <video id="gap-route" class="ss-video" muted loop playsinline preload="none"></video>
+        <p class="ss-caption">Real world, route 3 (up ramp).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section ss-alt" id="approach">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Approach</h2>
+    <div class="content has-text-justified">
+      <p>From an RGB video of a scene, we recover camera poses with structure from motion, train a Gaussian splat, extract a
+        mesh aligned with it, and tag each mesh face with a terrain material and its friction. In simulation, the splat renders
+        RGB while the mesh provides depth and contact information. Baseline locomotion policies are fine-tuned in this digital
+        twin and then deployed on the real robot. Our method takes about an hour and a half to go from video to a simulation-ready
+        environment. We build three environments from outdoor scenes, <i>physics</i>, <i>hayley</i> and <i>commerce</i>, each
+        with multiple adjacent patches of terrain over irregular geometry.</p>
+    </div>
+    <video class="ss-video lazy" muted loop playsinline controls preload="none" poster="./static/clips/pipeline_montage.jpg"
+      data-src="./static/clips/pipeline_montage.mp4"></video>
+    <p class="ss-caption">The pipeline, step by step: video capture, structure from motion, Gaussian splat, mesh extraction,
+      mesh cropping and terrain tagging.</p>
+    <div class="ss-envhead">Environment</div>
+    <div class="ss-scenes" id="wipe-scene"></div>
+    <div class="ss-pills ss-row" id="wipe-left"><span class="ss-label">Left</span></div>
+    <div class="ss-pills ss-row" id="wipe-right"><span class="ss-label">Right</span></div>
+    <div class="ss-wipe" id="wipe">
+      <canvas width="960" height="540"></canvas>
+      <div class="bar"></div><div class="knob"><i class="fas fa-arrows-alt-h"></i></div>
+      <div class="tag l"></div><div class="tag r"></div>
+      <div class="loading">Loading...</div>
+    </div>
+    <p class="ss-caption">Layers of the three digital twins, rendered from the same orbit. Drag to compare. Meshes are cropped to
+      the ground for display; the simulator uses the full mesh.</p>
+
+    <h3 class="title is-4" style="margin-top:2.5rem">Explore the digital twins</h3>
+    <div class="ss-pills ss-row" id="twin-scene"><span class="ss-label">Environment</span></div>
+    <div class="ss-pills ss-row" id="twin-mode"><span class="ss-label">Show</span></div>
+    <div class="ss-legend" id="twin-legend"></div>
+    <div class="ss-viewer" id="twin">
+      <div class="loading">Loading...</div>
+      <div class="tip"></div>
+      <div class="hud">drag to orbit, right-drag to pan, scroll to zoom</div>
+    </div>
+    <p class="ss-caption" id="twin-caption"></p>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Results</h2>
+    <div class="content has-text-justified">
+      <p>We fine-tune three humanoid locomotion methods with different architectures, inputs, training recipes and embodiments:
+        Hiking in the Wild (HitW; depth, Unitree G1 29-DoF), Chasing Autonomy (CA; proprioception only, G1 21-DoF) and
+        GaussGym (RGB, Booster T1). Each is fine-tuned on one splat environment, <i>physics</i> or <i>hayley</i>, and evaluated on
+        three procedurally generated terrains and on all three splat environments. <i>commerce</i> is never seen during fine-tuning.</p>
+    </div>
+
+    <h3 class="title is-4">Higher success across policies and environments</h3>
+    <div class="content has-text-justified">
+      <p>Across all three models and terrains, fine-tuning on our splat environments almost always results in a higher success
+        rate than fine-tuning on procedurally generated environments, by ~23 percentage points on average. Fine-tuning on one
+        splat-based environment consistently transfers to unseen splat-based environments: policies fine-tuned on <i>physics</i>
+        consistently beat baseline and synthetic fine-tunes on unseen splats <i>hayley</i> and <i>commerce</i>, and the same holds
+        for policies fine-tuned on <i>hayley</i>. We attribute this to a combination of reduced domain shift between splat
+        environments and the accurate terrain tagging in our environments. Further, and surprisingly, policies fine-tuned on
+        splats outperform policies fine-tuned on synthetic environments on the very same synthetic environments, which suggests
+        that fine-tuning in splat environments results in policies that are more robust in general. The choice of splat
+        environment also affects performance: policies trained on <i>hayley</i> are the best-performing policies in 15 out of 18
+        comparisons. <i>hayley</i> features a larger distribution of terrain and geometry than <i>physics</i>, and more diversity
+        during training results in more robust policies.</p>
+    </div>
+    <figure class="ss-table">
+      <img src="./static/tables/table2.svg" alt="Table 2: success rate of each policy in synthetic and splat environments">
+      <figcaption>Success rate (%, higher is better) pooled over five commanded velocities (0.5, 0.75, 1.0, 1.5 and 2.0 m/s;
+        1500, 1250, 1250, 2000, 2000, 2000 episodes per scene). Within each method family, best results are in <b>bold</b>
+        and second best are <u>underlined</u>. <i>Steps</i>, <i>Hills</i> and <i>Slopes</i> are synthetic; <i>physics</i>,
+        <i>hayley</i> and <i>commerce</i> are splat environments.</figcaption>
+    </figure>
+
+    <h3 class="title is-4">Generalization beyond the fine-tuning velocities</h3>
+    <div class="content has-text-justified">
+      <p>Policies are fine-tuned with commands up to 1.0 m/s. At 1.5 and 2.0 m/s, success on the splat environments rises from
+        44.6% to 74.8% for HitW and from 1.9% to 44.1% for CA (<i>hayley</i> fine-tunes). Mean velocity tracking error of the
+        fine-tuned policies also degrades more slowly at these speeds, although the spread across episodes overlaps with
+        that of the base policies.</p>
+    </div>
+    <div class="ss-controls">
+      <div class="ss-pills" id="ch-family"></div>
+      <div class="ss-pills" id="ch-model"></div>
+      <div class="ss-pills" id="ch-env-wrap"><span class="ss-label">Environment</span><span class="ss-pills" id="ch-env"></span></div>
+    </div>
+    <div class="ss-chart-legend" id="ch-legend"></div>
+    <div class="columns">
+      <div class="column"><div class="ss-chart" id="chart-success"></div></div>
+      <div class="column"><div class="ss-chart" id="chart-vel"></div></div>
+    </div>
+    <p class="ss-caption">Error bars: 95% Wilson interval. RMSE velocity tracking error is computed on successful episodes,
+      excluding the initial acceleration. Hover a bar for its value.</p>
+
+    <h3 class="title is-4">Paired rollouts in simulation</h3>
+    <div class="content has-text-justified">
+      <p>Base HitW and HitW fine-tuned on <i>physics</i> (depth), on the same randomly sampled paths. These are selected
+        examples in which the base policy falls.</p>
+    </div>
+    <div class="ss-pills" id="case-tabs"></div>
+    <video id="case-video" class="ss-video" muted loop playsinline preload="none"></video>
+    <p class="ss-caption" id="case-caption"></p>
+
+    <h3 class="title is-4">Real-world deployment</h3>
+    <div class="content has-text-justified">
+      <p>We deploy base HitW and HitW fine-tuned on <i>physics</i> in the real world on a Unitree G1-EDU 29DoF. Both policies
+        start at the same starting points. In our tests, the fine-tuned policy is much more robust to slippery terrain, to
+        irregular geometry and is much less likely to fall.</p>
+    </div>
+    <div class="ss-pills" id="route-tabs"></div>
+    <video id="route-video" class="ss-video" muted loop playsinline preload="none"></video>
+    <p class="ss-caption" id="route-caption"></p>
+
+    <h3 class="title is-4">Terrain-aware behavior from RGB</h3>
+    <div class="content has-text-justified">
+      <p>RGB information and a simple reward term can be used to induce behavior that requires terrain information in
+        locomotion policies, and exhibits emergent obstacle avoidance with no explicit navigation policy. We fine-tune a base
+        HitW policy on <i>physics</i> to avoid stepping onto grass, and repeat this for piles of leaves, captured as Gaussian
+        splats without meshes for depth. These behaviors are useful tasks in their own right: one may want to avoid stepping
+        on wet grass or on leaves that might obscure dangerous terrain. Input commands are not aware of terrain in any way.</p>
+    </div>
+    <h4 class="title is-5 ss-envtitle"><i>commerce</i> environment <span class="ss-note">(unseen during training)</span></h4>
+    <video class="ss-video lazy" muted loop playsinline preload="none" poster="./static/clips/a_commerce.jpg" data-src="./static/clips/a_commerce.mp4"></video>
+        <p class="ss-caption">While the base HitW policy navigates directly to the goal, ignoring all terrain under it,
+          <i>avoid grass</i> never steps on grass and uses the pavement to reach the end, ignoring leaves. On the other hand,
+          <i>avoid leaves</i> ignores grass but curves around piles of leaves. Since leaves have no mesh for depth, the policy must
+          depend on RGB information to sense terrain material, and <i>commerce</i> was not seen during training, so memorizing
+          material locations is impossible. Played at 4x.</p>
+    <h4 class="title is-5 ss-envtitle"><i>physics</i> environment <span class="ss-note">(seen during training)</span></h4>
+    <video class="ss-video lazy" muted loop playsinline preload="none" poster="./static/clips/a_physics.jpg" data-src="./static/clips/a_physics.mp4"></video>
+        <p class="ss-caption"><i>avoid grass</i> is tested with and without a flat, yellow path that acts as a shortcut between
+          start and goal points and obscures the grass under it. It successfully avoids grass with no path, but uses the shortcut
+          when available. Played at 2x.</p>
+  </div>
+</section>
+
+<section class="section ss-alt" id="video">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Video</h2>
+    <video id="fullvideo" class="ss-video" controls preload="metadata" poster="./static/clips/video_poster.jpg">
+      <source src="./static/videos/splatslopes_supplementary.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="./static/videos/splatslopes_supplementary.vtt" default>
+    </video>
+    <div class="ss-cc-row"><button type="button" class="ss-pill on" id="cc-toggle" aria-pressed="true"></button></div>
+  </div>
+</section>
+
+<section class="section" id="acknowledgements">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">Acknowledgements</h2>
+    <p>Research supported by the NVIDIA Academic Grant Program using IsaacSim, IsaacLab and NVIDIA RTX Pro 6000 Blackwells.</p>
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@article{chavan2026splatslopes,
+  title   = {SplatSlopes: A Real2Sim2Real RGB-D Test-Time Training Framework for Humanoid Locomotion on Challenging Terrain},
+  author  = {Chavan, Aneesh and Castagna, Claudia and Chandra, Rohan},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            Website template adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="./static/js/site.js"></script>
+<script src="./static/js/charts.js"></script>
+<script type="module" src="./static/js/twin_viewer.js"></script>
+<script type="module" src="./static/js/teleop_ui.js"></script>
 </body>
 </html>

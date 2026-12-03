@@ -1,0 +1,641 @@
+1
+00:00:00,000 --> 00:00:06,400
+In this work, we present SplatSlopes,
+a real2sim2real RGB-D test-time
+
+2
+00:00:06,440 --> 00:00:09,870
+training framework for humanoid
+locomotion on challenging terrain.
+
+3
+00:00:10,460 --> 00:00:13,320
+Mobile robots are increasingly
+deployed outdoors.
+
+4
+00:00:13,360 --> 00:00:15,840
+There is significant utility in humanoids
+
+5
+00:00:15,880 --> 00:00:17,470
+that can traverse
+challenging environments.
+
+6
+00:00:18,840 --> 00:00:22,750
+But, locomotion outdoors is difficult,
+especially for humanoids.
+
+7
+00:00:22,880 --> 00:00:26,240
+They have fewer feet than quadrupeds,
+more joints to coordinate,
+
+8
+00:00:26,280 --> 00:00:28,130
+and must constantly keep their balance.
+
+9
+00:00:28,640 --> 00:00:32,100
+Terrain outdoors has irregular
+geometry and terrain properties like
+
+10
+00:00:32,140 --> 00:00:36,130
+friction that vary across the environment
+that the robot must anticipate.
+
+11
+00:00:37,480 --> 00:00:41,380
+Today, policies are typically trained in
+simulation with reinforcement learning,
+
+12
+00:00:41,420 --> 00:00:43,790
+after pre-training on human trajectories.
+
+13
+00:00:43,900 --> 00:00:46,300
+Simulation offers massive parallelism,
+
+14
+00:00:46,340 --> 00:00:49,110
+accurate dynamics, and
+ground-truth state information.
+
+15
+00:00:50,480 --> 00:00:54,180
+However, policies that work well in
+simulation tend to fail in real life.
+
+16
+00:00:54,220 --> 00:00:58,040
+This sim-to-real gap is caused
+by simplified physics and
+
+17
+00:00:58,080 --> 00:01:01,490
+assumptions about contact,
+terrain, and robot dynamics.
+
+18
+00:01:04,040 --> 00:01:08,720
+While synthetic terrain aims to replicate
+the real world, it is a simplified version
+
+19
+00:01:08,760 --> 00:01:10,640
+of real terrain encountered outside,
+
+20
+00:01:10,680 --> 00:01:13,410
+and does not capture these
+properties accurately.
+
+21
+00:01:17,000 --> 00:01:20,960
+One way to close this gap is
+to train more robust policies.
+
+22
+00:01:21,000 --> 00:01:24,110
+Another is to make simulation
+itself more realistic.
+
+23
+00:01:24,500 --> 00:01:26,850
+The group of methods known
+as real-to-sim-to-real
+
+24
+00:01:27,480 --> 00:01:30,670
+does this with digital
+twins of real environments.
+
+25
+00:01:30,960 --> 00:01:33,600
+Simulation environments are
+captured from real-life data,
+
+26
+00:01:33,640 --> 00:01:35,320
+robots are trained in them,
+
+27
+00:01:35,360 --> 00:01:38,170
+and those policies are then
+deployed back into the real world.
+
+28
+00:01:39,080 --> 00:01:41,820
+Prior work that aims to
+close the sim-to-real gap via
+
+29
+00:01:41,860 --> 00:01:44,430
+more accurate simulation
+suffers from the following.
+
+30
+00:01:44,900 --> 00:01:48,080
+Policies may either rely only on
+proprioception and geometric input,
+
+31
+00:01:48,120 --> 00:01:50,780
+they might not be designed
+for bipedal locomotion,
+
+32
+00:01:50,820 --> 00:01:53,800
+they use flat floors or uniform friction,
+
+33
+00:01:53,840 --> 00:01:58,350
+or they render only depth, omitting
+vital information about terrain.
+
+34
+00:01:59,200 --> 00:02:04,080
+Meanwhile, SplatSlopes generates RGB-D
+digital twins of large outdoor scenes with
+
+35
+00:02:04,120 --> 00:02:08,970
+per-material friction, and our training
+is agnostic to both policy and embodiment.
+
+36
+00:02:09,640 --> 00:02:13,260
+From an RGB video, we build
+digital twins of new environments,
+
+37
+00:02:13,300 --> 00:02:16,650
+fine-tune policies in them,
+and deploy them in real life.
+
+38
+00:02:21,720 --> 00:02:26,100
+We choose Gaussian splats as a reconstruction
+method due to their photorealism,
+
+39
+00:02:26,140 --> 00:02:30,750
+ability to be rendered quickly, and the
+ease with which they can be recorded.
+
+40
+00:02:31,240 --> 00:02:35,050
+Through Gaussian splats, we get
+aligned meshes for depth and physics.
+
+41
+00:02:38,740 --> 00:02:41,700
+We tag the meshes we generate
+with terrain materials,
+
+42
+00:02:41,740 --> 00:02:44,850
+each given its own friction
+and terrain properties.
+
+43
+00:02:45,500 --> 00:02:48,640
+Policies are then fine-tuned on a
+particular scene, adapting to it.
+
+44
+00:02:48,680 --> 00:02:51,600
+This works across three methods
+with different architectures,
+
+45
+00:02:51,640 --> 00:02:54,010
+training recipes, inputs, and embodiments.
+
+46
+00:02:55,700 --> 00:02:58,740
+Our pipeline has six steps,
+and takes about an
+
+47
+00:02:58,780 --> 00:03:01,410
+hour and a half to go
+from video to simulator.
+
+48
+00:03:05,120 --> 00:03:09,730
+We generate RGB videos capturing scenes
+with just one consumer smartphone.
+
+49
+00:03:09,940 --> 00:03:14,470
+Our method does not require a depth sensor,
+lidar sensor, or a physical robot.
+
+50
+00:03:19,860 --> 00:03:23,000
+In our work, we've captured
+three outdoor environments.
+
+51
+00:03:23,040 --> 00:03:25,810
+Environment 1, <i>physics</i>.
+Environment 2, <i>hayley</i>.
+
+52
+00:03:26,480 --> 00:03:28,050
+Environment 3, <i>commerce</i>.
+
+53
+00:03:39,820 --> 00:03:43,100
+A structure-from-motion
+pipeline recovers camera poses,
+
+54
+00:03:43,140 --> 00:03:45,210
+shown in red, and a sparse point cloud.
+
+55
+00:03:49,780 --> 00:03:51,800
+These points initialize a Gaussian splat.
+
+56
+00:03:51,840 --> 00:03:55,670
+Here, we briefly crop away
+some splats to show the ground.
+
+57
+00:03:59,500 --> 00:04:01,900
+Depth images rendered
+from the splat are fused
+
+58
+00:04:01,940 --> 00:04:05,090
+into a mesh via a truncated
+signed distance field.
+
+59
+00:04:06,460 --> 00:04:10,890
+For clarity, we show the mesh cropped to
+the ground, with removed parts in red.
+
+60
+00:04:15,900 --> 00:04:18,820
+Each face is tagged with
+a material, such as grass,
+
+61
+00:04:18,860 --> 00:04:22,650
+pavement, or mulch, and
+assigned friction coefficients.
+
+62
+00:04:25,800 --> 00:04:31,090
+We tag our meshes through a graphical
+tool, using the splat as a visual guide.
+
+63
+00:04:35,700 --> 00:04:39,700
+In simulation, the splat
+renders RGB while the
+
+64
+00:04:39,740 --> 00:04:41,770
+mesh provides depth and
+contact information.
+
+65
+00:04:42,000 --> 00:04:45,040
+Random paths are generated,
+and the humanoid is instructed
+
+66
+00:04:45,080 --> 00:04:47,580
+to follow them across
+terrain patches and slopes,
+
+67
+00:04:47,620 --> 00:04:52,490
+and some episodes keep the original
+task to prevent catastrophic forgetting.
+
+68
+00:04:53,600 --> 00:04:58,570
+In this section, we show successful
+rollouts of fine-tuned policies.
+
+69
+00:04:58,840 --> 00:05:03,710
+Our strategy is agnostic to model,
+to the embodiment, and to training strategy.
+
+70
+00:05:17,600 --> 00:05:21,210
+This is a demonstration of what
+the robot sees in each environment.
+
+71
+00:05:21,300 --> 00:05:24,340
+Low-resolution RGB information
+rendered from the splat,
+
+72
+00:05:24,380 --> 00:05:26,930
+and a depth image rendered from the mesh.
+
+73
+00:05:35,580 --> 00:05:38,820
+RGB data carries information
+that depth cannot capture,
+
+74
+00:05:38,860 --> 00:05:42,370
+particularly semantic
+information such as terrain type.
+
+75
+00:05:42,920 --> 00:05:45,200
+We extend pre-trained
+policies with new inputs
+
+76
+00:05:45,240 --> 00:05:47,490
+without destroying what
+they have already learned.
+
+77
+00:05:47,600 --> 00:05:52,170
+Our method can be applied to give depth
+information to blind policies as well.
+
+78
+00:05:53,040 --> 00:05:55,680
+When adding modalities,
+we add a new encoder
+
+79
+00:05:55,720 --> 00:05:58,070
+and expand the first action decoder layer.
+
+80
+00:05:58,200 --> 00:06:02,170
+A connector initialized to zero
+sits between them to prevent
+
+81
+00:06:02,980 --> 00:06:05,800
+randomly initialized weights
+from destroying the policy.
+
+82
+00:06:05,840 --> 00:06:09,890
+We warm up the critic with the actor frozen,
+then fine-tune everything together.
+
+83
+00:06:10,820 --> 00:06:15,990
+We fine-tuned three methods: Hiking in
+the Wild, Chasing Autonomy, and GaussGym.
+
+84
+00:06:16,600 --> 00:06:20,410
+Policies are fine-tuned on either the
+<i>physics</i> or the <i>hayley</i> splat environments.
+
+85
+00:06:20,880 --> 00:06:22,570
+<i>commerce</i> is never seen in training.
+
+86
+00:06:27,900 --> 00:06:29,450
+This table shows success rates.
+
+87
+00:06:29,520 --> 00:06:32,060
+Fine-tuning on our environments
+beats the baselines
+
+88
+00:06:32,100 --> 00:06:34,340
+and policies fine-tuned
+on synthetic terrain:
+
+89
+00:06:34,380 --> 00:06:38,710
+always on splats, even unseen ones,
+and on most synthetic environments.
+
+90
+00:06:53,140 --> 00:06:56,920
+Next, we compare base Hiking in the
+Wild with the depth-only version
+
+91
+00:06:56,960 --> 00:07:00,170
+fine-tuned on the <i>physics</i> environment,
+on the same random paths.
+
+92
+00:07:00,260 --> 00:07:03,050
+These are selected examples
+where the base policy falls.
+
+93
+00:07:06,020 --> 00:07:10,490
+On low-friction mulch, the base policy
+slides sideways and does not correct itself.
+
+94
+00:07:10,620 --> 00:07:12,790
+The fine-tuned policy reaches the goal.
+
+95
+00:07:13,340 --> 00:07:17,590
+Note that our reconstruction does not
+capture thin objects and railings accurately.
+
+96
+00:07:17,680 --> 00:07:19,210
+We leave this to future work.
+
+97
+00:07:25,360 --> 00:07:28,080
+Here, the base policy
+starts sliding before it
+
+98
+00:07:28,120 --> 00:07:31,050
+is even told to walk,
+and falls within 3 seconds.
+
+99
+00:07:39,680 --> 00:07:43,690
+The base policy walks at close to
+full speed until it spins and falls.
+
+100
+00:07:44,000 --> 00:07:49,050
+In this run, the fine-tuned policy slows
+down instead, making it across safely.
+
+101
+00:08:00,900 --> 00:08:06,460
+At 1.5 m/s, faster than in fine-tuning,
+both policies slip on the mulch.
+
+102
+00:08:06,500 --> 00:08:10,470
+The base policy falls, while the
+fine-tuned policy recovers and continues.
+
+103
+00:08:22,540 --> 00:08:24,700
+In <i>commerce</i>, an unseen scene,
+
+104
+00:08:24,740 --> 00:08:27,940
+the base policy drifts and falls
+at the edge of the pavement.
+
+105
+00:08:27,980 --> 00:08:32,130
+The fine-tuned policy completes the path
+at a velocity it was not fine-tuned on.
+
+106
+00:08:43,000 --> 00:08:45,980
+We deploy both policies
+on the real Unitree G1,
+
+107
+00:08:46,020 --> 00:08:48,850
+in the <i>hayley</i> environment,
+unseen during fine-tuning.
+
+108
+00:08:49,080 --> 00:08:52,300
+In these runs, an operator
+teleoperates the robot directly
+
+109
+00:08:52,340 --> 00:08:55,650
+towards the goal, while a
+spotter uses a strap for safety.
+
+110
+00:08:56,280 --> 00:08:58,990
+Each policy is run at its
+best performing velocity.
+
+111
+00:10:39,020 --> 00:10:42,000
+In this section,
+we demonstrate the utility of RGB
+
+112
+00:10:42,040 --> 00:10:44,550
+information through a series
+of simple experiments.
+
+113
+00:10:46,080 --> 00:10:48,960
+We add a simple reward term
+which penalizes stepping
+
+114
+00:10:49,000 --> 00:10:51,730
+over a chosen material,
+such as grass or leaves.
+
+115
+00:10:52,020 --> 00:10:55,110
+These materials cannot be
+detected by depth information,
+
+116
+00:10:55,160 --> 00:10:58,720
+and the policy must
+depend only on semantic
+
+117
+00:10:58,760 --> 00:11:02,650
+information that can be
+derived from RGB data.
+
+118
+00:11:03,240 --> 00:11:07,980
+No command or velocity command tells the
+robot to avoid any particular terrain.
+
+119
+00:11:08,020 --> 00:11:09,710
+This behavior is emergent.
+
+120
+00:11:10,480 --> 00:11:14,340
+First, we test three different
+policies in the <i>commerce</i> environment,
+
+121
+00:11:14,380 --> 00:11:16,210
+which was unseen during training:
+
+122
+00:11:16,420 --> 00:11:19,740
+a base policy, a policy
+trained to avoid grass,
+
+123
+00:11:19,780 --> 00:11:21,830
+and a policy trained to avoid leaves.
+
+124
+00:11:22,440 --> 00:11:26,630
+Leaves do not have a mesh,
+so depth information cannot see them.
+
+125
+00:11:28,180 --> 00:11:31,670
+Without the reward, the base policy
+walks straight towards the goal.
+
+126
+00:11:31,840 --> 00:11:35,060
+The avoid-grass policy keeps to
+the pavement as much as it can,
+
+127
+00:11:35,100 --> 00:11:37,810
+and the avoid-leaves policy
+curves around the piles.
+
+128
+00:11:45,620 --> 00:11:50,010
+Second, to demonstrate that the
+policies depend on RGB information,
+
+129
+00:11:50,380 --> 00:11:55,230
+we cover an area of grass in <i>physics</i>, the
+environment the policies were trained on.
+
+130
+00:11:56,080 --> 00:12:00,230
+Without the path, the policy keeps to the
+pavement and takes the long way around.
+
+131
+00:12:00,320 --> 00:12:02,650
+With the path, it takes the shortcut.
+
+132
+00:12:03,180 --> 00:12:06,730
+Only RGB input changed,
+so the policy does rely on it.
+
+133
+00:12:18,980 --> 00:12:20,190
+Thank you for watching!
